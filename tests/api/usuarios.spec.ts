@@ -238,3 +238,56 @@ test('Validar estructura completa de respuesta de usuario', async ({ request }) 
     expect(user.name).toBeTruthy();
     expect(user.email).toContain('@');
 });
+
+
+test('Validar datos de usuario con assertions avanzadas', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/users/1`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    // Comparación exacta
+    expect(user.id).toBe(1);
+
+    // Comparación parcial del objeto
+    expect(user).toMatchObject({
+        id: 1,
+        name: 'Leanne Graham'
+    });
+
+    // Comprobar contenido
+    expect(user.email).toContain('@');
+
+    // Comprobar que los valores existen
+    expect(user.name).toBeTruthy();
+
+    // Comprobar que el email no está vacío
+    expect(user.email).not.toBe('');
+
+    // Comprobar propiedades
+    expect(user).toHaveProperty('username');
+});
+
+
+test('Validar publicaciones con assertions de arrays', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/posts`);
+
+    expect(response.status()).toBe(200);
+
+    const posts = await response.json();
+
+    // Comprobar que es un array
+    expect(Array.isArray(posts)).toBe(true);
+
+    // Comprobar que contiene elementos
+    expect(posts.length).toBeGreaterThan(0);
+
+    // Comprobar que existe una publicación concreta
+    expect(posts).toContainEqual(
+        expect.objectContaining({
+            id: 1,
+            userId: 1
+        })
+    );
+});
