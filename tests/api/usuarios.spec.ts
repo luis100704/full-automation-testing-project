@@ -291,3 +291,67 @@ test('Validar publicaciones con assertions de arrays', async ({ request }) => {
         })
     );
 });
+
+
+test('Validar respuesta completa de usuario', async ({ request }) => {
+    const userId = 1;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    expect(user).toMatchObject({
+        id: 1,
+        name: 'Leanne Graham',
+        username: 'Bret'
+    });
+
+    expect(user.email).toContain('@');
+    expect(user.address).toBeTruthy();
+    expect(user.company).toBeTruthy();
+});
+
+
+test('Validar usuario existente', async ({ request }) => {
+    const userId = 3;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(200);
+    expect(response.ok()).toBe(true);
+
+    const user = await response.json();
+
+    expect(user.id).toBe(3);
+});
+
+
+test('Validar usuario inexistente', async ({ request }) => {
+    const userId = 999;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(404);
+    expect(response.ok()).toBe(false);
+
+});
+
+
+test('Validación funcional', async ({ request }) => {
+    const userId = 5;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    expect(user.id).toBe(5);
+    expect(user.name).toBeTruthy();
+    expect(user.username).toBeTruthy();
+    expect(user.email).toBeTruthy();
+    expect(user.phone).toBeTruthy();
+    expect(user.email).toContain('@');
+});
