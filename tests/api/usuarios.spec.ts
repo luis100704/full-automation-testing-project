@@ -2,6 +2,15 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = 'https://jsonplaceholder.typicode.com';
 
+interface User {
+    id: number;
+    name: string;
+    username: string;
+    email: string;
+    phone: string;
+}
+
+
 test('Consultar todos los usuarios', async ({ request }) => {
 
     const response = await request.get(`${BASE_URL}/users`);
@@ -13,6 +22,7 @@ test('Consultar todos los usuarios', async ({ request }) => {
     expect(users.length).toBeGreaterThan(0);
 
 });
+
 
 test('Consultar usuario por ID', async ({ request }) => {
 
@@ -28,6 +38,7 @@ test('Consultar usuario por ID', async ({ request }) => {
 
 });
 
+
 test('Consultar todas las publicaciones', async ({ request }) => {
 
     const response = await request.get(`${BASE_URL}/posts`);
@@ -41,6 +52,7 @@ test('Consultar todas las publicaciones', async ({ request }) => {
     expect(Array.isArray(posts)).toBe(true);
 
 });
+
 
 test('Consultar publicaciones usuario 2', async ({ request }) => {
 
@@ -354,4 +366,55 @@ test('Validación funcional', async ({ request }) => {
     expect(user.email).toBeTruthy();
     expect(user.phone).toBeTruthy();
     expect(user.email).toContain('@');
+});
+
+
+test('Validar tipos de datos de un usuario', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/users/1`);
+
+    expect(response.status()).toBe(200);
+
+    const user: User = await response.json();
+
+    expect(typeof user.id).toBe('number');
+    expect(typeof user.name).toBe('string');
+    expect(typeof user.username).toBe('string');
+    expect(typeof user.email).toBe('string');
+    expect(typeof user.phone).toBe('string');
+});
+
+
+test('Validar estructura de dirección del usuario', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/users/1`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    expect(typeof user.address).toBe('object');
+    expect(user.address).not.toBeNull();
+
+    expect(user.address).toHaveProperty('street');
+    expect(user.address).toHaveProperty('city');
+    expect(user.address).toHaveProperty('zipcode');
+
+    expect(typeof user.address.city).toBe('string');
+    expect(typeof user.address.geo.lat).toBe('string');
+});
+
+
+test('Validar estructura de publicaciones', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/posts`);
+
+    expect(response.status()).toBe(200);
+
+    const posts = await response.json();
+
+    expect(Array.isArray(posts)).toBe(true);
+    expect(posts.length).toBeGreaterThan(0);
+
+    expect(typeof posts[0].id).toBe('number');
+    expect(typeof posts[0].userId).toBe('number');
+    expect(typeof posts[0].title).toBe('string');
+    expect(typeof posts[0].body).toBe('string');
 });
