@@ -418,3 +418,48 @@ test('Validar estructura de publicaciones', async ({ request }) => {
     expect(typeof posts[0].title).toBe('string');
     expect(typeof posts[0].body).toBe('string');
 });
+
+
+test('Validar headers de respuesta de usuario', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/users/1`);
+
+    expect(response.status()).toBe(200);
+
+    const headers = response.headers();
+
+    expect(headers['content-type']).toContain('application/json');
+    expect(headers['content-type']).toBeTruthy();
+});
+
+
+test('Validar campos obligatorios de usuario', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/users/1`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    expect(user.name).not.toBe('');
+    expect(user.username).not.toBe('');
+    expect(user.email).not.toBe('');
+    expect(user.phone).not.toBe('');
+
+    expect(user.name).not.toBeNull();
+    expect(user.email).not.toBeNull();
+});
+
+
+test('Validar datos esperados de usuario', async ({ request }) => {
+    const userId = 2;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    expect(user.id).toBe(userId);
+    expect(user.name).toBe('Ervin Howell');
+    expect(user.username).toBe('Antonette');
+    expect(user.email).toContain('@');
+});
