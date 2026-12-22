@@ -463,3 +463,37 @@ test('Validar datos esperados de usuario', async ({ request }) => {
     expect(user.username).toBe('Antonette');
     expect(user.email).toContain('@');
 });
+
+
+test('Consultar usuario existente correctamente', async ({ request }) => {
+    const userId = 3;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(200);
+
+    const user = await response.json();
+
+    expect(user.id).toBe(userId);
+    expect(user.name).toBeTruthy();
+});
+
+
+test('Rechazar consulta de usuario inexistente', async ({ request }) => {
+    const userId = 999;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(404);
+    expect(response.ok()).toBe(false);
+});
+
+
+test('Consultar usuario con identificador cero', async ({ request }) => {
+    const userId = 0;
+
+    const response = await request.get(`${BASE_URL}/users/${userId}`);
+
+    expect(response.status()).toBe(404);
+    expect(response.ok()).toBe(false);
+});

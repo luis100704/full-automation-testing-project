@@ -58,3 +58,35 @@ test('Validar reglas de negocio', async ({ request }) => {
     expect(user.company).toBeTruthy();
     expect(user.company.name).toBeTruthy();
 });
+
+
+test('Consultar publicación existente correctamente', async ({ request }) => {
+
+    const response = await request.get(`${BASE_URL}/posts/1`);
+
+    expect(response.status()).toBe(200);
+
+    const post = await response.json();
+
+    expect(post.id).toBe(1);
+    expect(post.title).toBeTruthy();
+    expect(post.body).toBeTruthy();
+});
+
+
+test('Rechazar consulta de publicación inexistente', async ({ request }) => {
+
+    const response = await request.get(`${BASE_URL}/posts/999`);
+
+    expect(response.status()).toBe(404);
+    expect(response.ok()).toBe(false);
+});
+
+
+test('Consultar publicación con identificador cero', async ({ request }) => {
+
+    const response = await request.get(`${BASE_URL}/posts/0`);
+
+    expect(response.status()).toBe(404);
+    expect(response.ok()).toBe(false);
+});
